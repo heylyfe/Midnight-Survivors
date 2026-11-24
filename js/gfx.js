@@ -10,6 +10,8 @@ GFX._oc2 = null;
 const CHAR_CELL_W = 96, CHAR_CELL_H = 80;
 const CHAR_FOOT_X = 48, CHAR_FOOT_Y = 74;
 GFX.CHARSPR = {
+  yuji:          { stride: 48, grip: [20, -25] },
+  sukuna:        { stride: 48, grip: [20, -25] },
   ichigo:        { stride: 54, grip: [3, -24] },
   ichigo_hollow: { stride: 53, grip: [7, -29] },
   rukia:         { stride: 45, grip: [11, -25] },
@@ -58,6 +60,7 @@ GFX.sprReady = function (a) {
   return true;
 };
 function charSpriteKey(ch, form) {
+  if (ch === 'yuji' && form === 'sukuna') return 'sukuna';
   if (ch === 'ichigo' && form === 'ichigo') return 'ichigo_hollow';
   if (ch === 'rukia' && form === 'rukia') return 'rukia_bankai';
   return ch;
@@ -65,6 +68,8 @@ function charSpriteKey(ch, form) {
 const GRIP_IDLE = [[0, 0], [0, -1], [0, -1], [0, 0], [-4, 3], [4, 4]];
 // Wrist offsets match the hand pixels in each movement and attack row of the atlas.
 const GRIP_MOTION = {
+  yuji: [[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]], [[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]],
+  sukuna: [[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]], [[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]],
   ichigo: [[[0,1],[-1,1],[0,0],[3,0],[3,-1],[2,0]], [[-7,-4],[10,-4],[6,2],[-4,-5],[10,-5],[5,0]]],
   ichigo_hollow: [[[0,1],[-1,1],[0,0],[2,0],[3,-1],[2,0]], [[-7,-5],[10,-3],[7,3],[-4,-4],[10,-4],[5,1]]],
   rukia: [[[0,0],[-1,0],[0,-1],[1,-1],[2,-1],[1,0]], [[-6,-3],[9,-4],[6,1],[-4,-4],[8,-5],[4,0]]],
@@ -119,7 +124,7 @@ GFX.drawSpriteChar = function (key, c, o) {
 
   if (!o.ghost && o.purpleCastTime == null && typeof drawSignatureWeapon === 'function') {
     const [handX, handY] = characterGrip(key, row, column);
-    drawSignatureWeapon(c, key.replace(/_(hollow|bankai)$/, ''), {
+    drawSignatureWeapon(c, key === 'sukuna' ? 'yuji' : key.replace(/_(hollow|bankai)$/, ''), {
       x, y, face, handX, handY, time: o.animT || 0, aim: o.aim, form: o.form,
       attack: row === 2 && !o.dashWindup ? o.attack : null,
       castPose: o.castPose, attackAge: o.attackAge, moving: row === 1, dash: !!o.dashPose, dashWindup: o.dashWindup,

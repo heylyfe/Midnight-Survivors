@@ -14,6 +14,17 @@ function xpNeed(lvl) { return Math.round(8 + lvl * 6 + Math.pow(lvl, 1.6)); }
 
 // ===== characters =====
 const CHARS = {
+  yuji: {
+    id: 'yuji', name: 'Yuji', price: 3000, accent: '#6ab9ff',
+    mhp: 125, dmgM: 1, boltM: 1, bladeM: 1.15, boltCdM: 0.9, spd: 165, taken: 1,
+    dashCd: 1.9, dashLen: 190, dashIfr: 0.3, blockAdj: 0, revive: false, spdB: 1,
+    pros: ['Cursed-energy punches', 'Black Flash deals triple damage'],
+    cons: ['Close range fighter', 'Must approach the horde'],
+    passiveName: 'Black Flash',
+    passive: 'Punches carry blue cursed energy. Each punch has a 10% chance to trigger Black Flash for triple damage.',
+    dashDesc: 'Quick step through danger.',
+    ultName: 'Malevolent Shrine',
+  },
   ichigo: {
     id: 'ichigo', name: 'Ichigo', price: 0, accent: '#ff8a3a',
     mhp: 115, dmgM: 1.0, boltM: 0.8, bladeM: 1.35, boltCdM: 1.1, spd: 150, taken: 1,
@@ -70,7 +81,7 @@ const CHARS = {
     ultName: 'Hollow Purple',
   },
 };
-const ROSTER = ['ichigo', 'rukia', 'frieren', 'kaido', 'gojo'];
+const ROSTER = ['ichigo', 'rukia', 'frieren', 'kaido', 'gojo', 'yuji'];
 
 // gojo's Infinity: near-invisible veil that weak enemies cannot cross.
 // small units are crushed on contact (blue splatter); heavy units crawl, slowed.

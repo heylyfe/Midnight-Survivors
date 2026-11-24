@@ -2,6 +2,7 @@
 // ===== weapons.js : three universal weapons, per-character styles =====
 
 const BSTYLE = {
+  yuji: { col: '#72c7ff', shape: 'orb', r: 7 },
   // bolt visuals per character
   ichigo: { col: '#ff8a3a', shape: 'cres', r: 7 },
   rukia: { col: '#9fe8ff', shape: 'shard', r: 6, chill: 1.2 },
@@ -10,6 +11,7 @@ const BSTYLE = {
   gojo: { col: '#ff5a5a', shape: 'orb', r: 10 }, // single scaling Red projectile
 };
 const SKINCOL = {
+  yuji: { blade: '#8fcfff', bolt: '#72c7ff', slash: '#72c7ff' },
   ichigo: { blade: '#d8dce8', bolt: '#ff8a3a', slash: '#ffb06a' },
   rukia: { blade: '#e8f6ff', bolt: '#9fe8ff', slash: '#c8f0ff' },
   frieren: { blade: '#d8e8ff', bolt: '#8fd8ff', slash: '#bfe8ff' },
@@ -19,6 +21,7 @@ const SKINCOL = {
 
 // ---- BOLT ----
 function updBolt(dt) {
+  if (G.ch === 'yuji') return;
   const st = pstats();
   W.boltT -= dt;
   if (W.boltT <= 0) {
@@ -106,7 +109,7 @@ function fireBolt(a, dmg, col, shape, r, opt) {
 function updBlade(dt) {
   const st = pstats();
   W.bladeT -= dt;
-  if (W.bladeT <= 0 && P.mode === 'range') W.bladeT = 0.15;
+  if (W.bladeT <= 0 && P.mode === 'range' && G.ch !== 'yuji') W.bladeT = 0.15;
   if (W.bladeT <= 0) {
     if (G.ch === 'gojo') { blueCrush(st); return; }
     let near = null, nd = 130 * st.area;
@@ -122,6 +125,12 @@ function updBlade(dt) {
       poseAttack('blade', a);
       P.dir = a;
       const dmg = WEAP.blade.base * st.bladeDmg;
+      const blackFlash = G.ch === 'yuji' && Math.random() < 0.10;
+      if (G.ch === 'yuji') {
+        const x = P.x + Math.cos(a) * 55, y = P.y + Math.sin(a) * 55;
+        burst(x, y, blackFlash ? '#ed203b' : '#72c7ff', blackFlash ? 32 : 12, 220, 3);
+        if (blackFlash) { part(x, y, '#130c18', 20, 260, 4, 'spark'); part(x, y, '#ff304c', 24, 320, 3, 'spark'); ring(x, y, 8, 100, '#e32749', 4, 0.35); pop(x, y - 30, 'BLACK FLASH', '#ff536e', true); CAM.kick(7); }
+      }
       SND.play('crit');
       // arc hit (LV25 awakening: wide arc)
       const reach = 120 * st.area * (st.lvl25 ? 1.15 : 1);
@@ -136,7 +145,7 @@ function updBlade(dt) {
         let da = Math.abs(ea - a);
         if (da > Math.PI) da = TAU - da;
         if (G.ch === 'kaido' || da < arc) {
-          let mult = 1;
+          let mult = blackFlash ? 3 : 1;
           const opt = { kb: 1.6, kbAng: ea };
           // ichigo: every 5th swing crits hard
           if (G.ch === 'ichigo' && P.bladeCount % 5 === 0) { mult = 2.2; opt.stun = 0.25; pop(P.x, P.y - 40, 'CRIT', '#ff8a3a', true); }
@@ -223,6 +232,7 @@ function blueCrush(st) {
 
 // Timing follows the weapon's weight. Contact still happens at the start of the animation.
 const ATTACK_MOTION = {
+  yuji:    { blade: [0.25, 0.08, 0], bolt: [0.25, 0.08, 0] },
   ichigo:  { blade: [0.30, 0.095, 1.35], bolt: [0.25, 0.08, -0.25] },
   rukia:   { blade: [0.24, 0.065, 0.85], bolt: [0.22, 0.07, -0.16] },
   frieren: { blade: [0.29, 0.10, 0.55], bolt: [0.29, 0.10, -0.15] },
@@ -260,7 +270,7 @@ function updShield(dt) {
 
 // ---- Signature weapons drawn from original pixel patterns ----
 const SIGNATURE_GRIPS = {
-  ichigo: [3, -24], ichigo_hollow: [7, -29], rukia: [11, -25], rukia_bankai: [9, -30],
+  yuji: [20, -25], ichigo: [3, -24], ichigo_hollow: [7, -29], rukia: [11, -25], rukia_bankai: [9, -30],
   frieren: [9, -20], kaido: [13, -20], gojo: [4, -14],
 };
 const SIGNATURE_ART = {
@@ -383,6 +393,10 @@ function drawSignatureWeapon(c, ch, o) {
   c.imageSmoothingEnabled = false;
   c.translate(Math.round(o.x + (o.handX ?? defaultGrip[0]) * face), Math.round(o.y + (o.handY ?? defaultGrip[1])));
   c.scale(face, 1);
+  if (ch === 'yuji') {
+    if (active) weaponPulse(c, 0, 0, '#72c7ff', 0.8 * (1 - clamp(age / duration, 0, 1)), time);
+    c.restore(); return;
+  }
   if (ch === 'gojo') {
     // Limitless is an unarmed technique. Red releases forward and Blue contracts.
     if (active) {
@@ -778,6 +792,14 @@ function drawSwing(c) {
   const reach = s.reach;
   c.save();
   c.translate(P.x, P.y);
+
+  if (G.ch === 'yuji') {
+    const x = Math.cos(s.a) * 55, y = Math.sin(s.a) * 55;
+    c.strokeStyle = rgba('#72c7ff', opacity * 0.8);
+    c.lineWidth = 3;
+    c.beginPath(); c.arc(x, y, 8 + 20 * easeOut(p), 0, TAU); c.stroke();
+    c.restore(); return;
+  }
 
   if (G.ch === 'kaido') {
     // His hit covers a full circle, so the impact expands out from his feet.

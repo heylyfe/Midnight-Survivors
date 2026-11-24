@@ -63,6 +63,7 @@ const ULT = {
   },
   end() {
     this.active = false;
+    if (this.id === 'yuji' && P.form === 'sukuna') { P.form = null; P.formT = 0; }
     this.id = null;
     G.state = 'run';
     G.ts = 1;
@@ -167,6 +168,63 @@ function frierenStaffTip(column, angle) {
 }
 
 const ULTDEF = {
+  yuji: {
+    name: 'MALEVOLENT SHRINE', sub: 'Domain Expansion', tint: '#ee4a50',
+    dur: 8, noCap: true,
+    ts() { return 0.15; },
+    charOpts: { form: 'sukuna' },
+    begin(U) {
+      U.o = { x: P.x, y: P.y, radius: 440, nextSlash: 1.5, lines: [] };
+      P.form = 'sukuna'; P.formT = 0;
+      CAM.zoom(1.10, 0.8);
+      flash('#ab2330', 0.3);
+      SND.play('boss');
+    },
+    upd(U, dt) {
+      const o = U.o;
+      while (U.t >= o.nextSlash && o.nextSlash < 7.5) {
+        o.nextSlash += 0.5;
+        for (const e of [...G.enemies]) {
+          if (!e.dead && dist(o.x, o.y, e.x, e.y) <= o.radius + e.r) {
+            U.damage(e, e.boss ? 18 + P.level * 0.8 : 26 + P.level, { silent: true });
+          }
+        }
+        o.lines = Array.from({ length: 9 }, () => ({ x: rnd(-o.radius * 0.7, o.radius * 0.7), y: rnd(-o.radius * 0.7, o.radius * 0.7), a: rnd(TAU), len: rnd(90, 210) }));
+        o.slashAge = 0;
+        SND.play('crit');
+      }
+      o.slashAge = (o.slashAge || 0) + dt;
+    },
+    draw(c, U) {
+      const o = U.o, x = o.x, y = o.y, r = o.radius;
+      const enter = easeOut(clamp(U.t / 0.8, 0, 1));
+      const fade = clamp((8 - U.t) / 0.6, 0, 1);
+      c.save(); c.globalAlpha = enter * fade;
+      c.fillStyle = 'rgba(95, 9, 24, 0.24)'; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();
+      c.strokeStyle = '#ef5360'; c.lineWidth = 3; c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke();
+      c.strokeStyle = 'rgba(255,130,123,0.55)'; c.lineWidth = 1;
+      c.beginPath(); c.arc(x, y, r - 12, 0, TAU); c.stroke();
+      // Original, stylized shrine silhouette at the center of the domain.
+      c.save(); c.translate(x, y - 175);
+      c.fillStyle = '#1b0e17'; c.beginPath(); c.ellipse(0, 35, 117, 25, 0, 0, TAU); c.fill();
+      c.fillStyle = '#361824'; c.fillRect(-72, -54, 144, 88); c.fillStyle = '#802b37'; c.fillRect(-62, -44, 124, 74);
+      c.fillStyle = '#1b0e17'; c.fillRect(-51, -43, 25, 73); c.fillRect(26, -43, 25, 73); c.fillRect(-21, -27, 42, 57);
+      c.fillStyle = '#f2a069'; c.fillRect(-4, -10, 8, 8);
+      c.fillStyle = '#1b0e17'; c.beginPath(); c.moveTo(-108,-54); c.lineTo(-74,-71); c.lineTo(-60,-96); c.lineTo(0,-110); c.lineTo(60,-96); c.lineTo(74,-71); c.lineTo(108,-54); c.lineTo(75,-58); c.lineTo(-75,-58); c.closePath(); c.fill();
+      c.strokeStyle = '#e46965'; c.lineWidth = 3; c.beginPath(); c.moveTo(-100,-58); c.quadraticCurveTo(0,-85,100,-58); c.stroke();
+      c.fillStyle = '#1b0e17'; for (const side of [-1, 1]) { c.beginPath(); c.moveTo(side*45,-86); c.quadraticCurveTo(side*95,-132,side*77,-146); c.quadraticCurveTo(side*119,-130,side*72,-72); c.closePath(); c.fill(); }
+      c.restore();
+      if (o.lines && o.slashAge < 0.22) {
+        c.globalAlpha *= 1 - o.slashAge / 0.22;
+        for (const l of o.lines) {
+          const dx = Math.cos(l.a) * l.len, dy = Math.sin(l.a) * l.len;
+          c.strokeStyle = '#a71835'; c.lineWidth = 8; c.beginPath(); c.moveTo(x + l.x - dx, y + l.y - dy); c.lineTo(x + l.x + dx, y + l.y + dy); c.stroke();
+          c.strokeStyle = '#ffd6ca'; c.lineWidth = 2; c.stroke();
+        }
+      }
+      c.restore();
+    },
+  },
   // ================= GOJO : HOLLOW PURPLE =================
   gojo: {
     name: 'HOLLOW PURPLE', sub: 'Red and Blue converge', tint: '#c288ff', zoom0: 1.27,

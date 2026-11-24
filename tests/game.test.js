@@ -133,3 +133,20 @@ test('directional ult aim waits, auto-aims on timeout, and honors a manual direc
   assert.equal(run('ULT.aimLeft'), 0);
   assert.equal(run('G.state'), 'cin');
 });
+
+test('Yuji punches trigger Black Flash for triple damage', () => {
+  const run = game();
+  run("G.ch = 'yuji'; P.mode = 'auto'; const foe = spawnEnemy('tank', 70, 0, false); foe.hp = foe.mhp = 10000; W.bladeT = 0; const previousRandom = Math.random; Math.random = () => 0.5; updBlade(0); const normal = 10000 - foe.hp; foe.hp = 10000; W.bladeT = 0; Math.random = () => 0.01; updBlade(0); const black = 10000 - foe.hp; Math.random = previousRandom;");
+  assert.ok(Math.abs(run('black / normal') - 3) < 1e-9);
+});
+
+test('Malevolent Shrine slices all enemies in range every half second and restores Yuji', () => {
+  const run = game();
+  run("G.ch = 'yuji'; P.ultq = ULT_MAX; const near = spawnEnemy('tank', 120, 0, false); near.hp = near.mhp = 10000; const far = spawnEnemy('tank', 900, 0, false); far.hp = far.mhp = 10000; ULT.cast();");
+  assert.equal(run('P.form'), 'sukuna');
+  run('ULT.upd(1.49)'); assert.equal(run('near.hp'), 10000);
+  run('ULT.upd(0.01)'); const once = run('near.hp'); assert.ok(once < 10000);
+  run('ULT.upd(0.49)'); assert.equal(run('near.hp'), once);
+  run('ULT.upd(0.01)'); assert.ok(run('near.hp') < once); assert.equal(run('far.hp'), 10000);
+  run('ULT.end()'); assert.equal(run('P.form'), null);
+});

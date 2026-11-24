@@ -4,7 +4,8 @@ Full rebuild of the original single-file prototype. No build step, no dependenci
 
 ## What's new in v2
 
-**Roster (5 characters, each with unique stats, dash, passive and cinematic ultimate)**
+**Roster (6 characters, each with unique stats, dash, passive and cinematic ultimate)**
+- Yuji (3000g) - Cursed-energy punches with a 10% Black Flash chance. Malevolent Shrine strikes every 0.5s.
 - Ichigo (free) - Hollow Rage: +40% damage below 40% HP, every 5th blade swing crits. Bankai now takes real kill count (25, then x2.5 each time) but hits 3x harder with wider reach, a heal, an invulnerability window, and a hollow scream.
 - Rukia (2000g) - Shirayuki: chills everything; +50% damage vs chilled/frozen
 - Frieren (5000g) - Mana Flow: cooldowns shrink every night survived

@@ -796,7 +796,7 @@ function updPlayer(dt) {
   }
 }
 function cycleMode() {
-  const order = ['auto', 'melee', 'range'];
+  const order = G.ch === 'yuji' ? ['auto', 'melee'] : ['auto', 'melee', 'range'];
   P.mode = order[(order.indexOf(P.mode || 'auto') + 1) % 3];
   toast(P.mode === 'auto' ? 'AUTO — sword up close' : P.mode === 'melee' ? 'MELEE ONLY [+40% blade]' : 'RANGED ONLY [+25% bolts]', '#ffd76a');
   SND.play('tick');
